@@ -3,7 +3,7 @@ use std::{collections::HashMap, fmt};
 use chrono::{DateTime, Utc};
 use serde::{
     de::{self, Visitor},
-    Deserialize, Deserializer,
+    Deserialize, Deserializer, Serialize,
 };
 
 /// API's main output struct.
@@ -72,7 +72,7 @@ pub struct CalendarValue {
 }
 
 ///Tempo day color.
-#[derive(Debug, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum TempoColor {
     /// Blue day
@@ -83,6 +83,17 @@ pub enum TempoColor {
 
     /// Red day
     Red,
+}
+
+impl TempoColor {
+    /// Returns the French display name of this Tempo day color.
+    pub fn french_name(&self) -> &'static str {
+        match self {
+            TempoColor::Blue => "Bleu",
+            TempoColor::White => "Blanc",
+            TempoColor::Red => "Rouge",
+        }
+    }
 }
 
 impl fmt::Display for TempoColor {

@@ -162,13 +162,11 @@ pub enum BadCreds {
     Format,
 }
 
-/// Given a file containing a client id and client secret, get authorization through OAuth2 from the server.
-/// It is assumed the file is the one given by RTE.
-pub async fn authorize_with_file<P: AsRef<Path>>(path: P) -> Result<Tempo, ApiError> {
-    let raw_content = fs::read_to_string(path).map_err(BadCreds::File)?;
-
+/// Given a base64-encoded `client_id:client_secret` string (as supplied by RTE),
+/// get authorization through OAuth2 from the server.
+pub async fn authorize_with_base64(raw_base64: &str) -> Result<Tempo, ApiError> {
     let decoded = BASE64_STANDARD
-        .decode(raw_content)
+        .decode(raw_base64.trim())
         .map_err(BadCreds::Base64)?;
 
     let as_string = core::str::from_utf8(&decoded).map_err(BadCreds::Utf8)?;
@@ -176,6 +174,13 @@ pub async fn authorize_with_file<P: AsRef<Path>>(path: P) -> Result<Tempo, ApiEr
     let parts = as_string.split_once(':').ok_or(BadCreds::Format)?;
 
     authorize(parts.0.to_owned(), parts.1.to_owned()).await
+}
+
+/// Given a file containing a client id and client secret, get authorization through OAuth2 from the server.
+/// It is assumed the file is the one given by RTE.
+pub async fn authorize_with_file<P: AsRef<Path>>(path: P) -> Result<Tempo, ApiError> {
+    let raw_content = fs::read_to_string(path).map_err(BadCreds::File)?;
+    authorize_with_base64(&raw_content).await
 }
 
 /// Directly supply a client id and a client secret to get authorization through OAuth2 from the server.
